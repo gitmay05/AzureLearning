@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "AzureLearningAPI.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "..\\Microservice2\\Microservice2.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
