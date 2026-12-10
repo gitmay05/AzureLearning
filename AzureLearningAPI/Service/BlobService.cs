@@ -46,5 +46,31 @@ namespace AzureLearningAPI.Service
 
             return blob.Uri.ToString();
         }
+
+        // Downloads an image from the configured Azure Blob Storage container.
+        public async Task<(byte[] Content, string ContentType)> GetImageAsync(string fileName)
+        {
+            // Stop the request when no blob name was provided.
+            if (string.IsNullOrWhiteSpace(fileName))
+                throw new ArgumentException("File name is required.", nameof(fileName));
+
+            // Create a client for the configured blob container.
+            var container = new BlobContainerClient(_connectionString, _containerName);
+
+            // Get a client that points to the requested image blob.
+            var blob = container.GetBlobClient(fileName);
+
+            // Download the blob content and its metadata from Azure Storage.
+            var download = await blob.DownloadContentAsync();
+
+            // Read the downloaded image bytes into memory for the API response.
+            var content = download.Value.Content.ToArray();
+
+            // Use the stored content type, or return a safe image default when it is unavailable.
+            var contentType = download.Value.Details.ContentType;
+
+            // Return both the image bytes and the MIME type needed by the caller.
+            return (content, string.IsNullOrWhiteSpace(contentType) ? "application/octet-stream" : contentType);
+        }
     }
 }
